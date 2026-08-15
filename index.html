@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Integer &amp; Binary Programming Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#f3f5f9; --surface:#ffffff; --surface-2:#eaeef5; --surface-3:#dde3ee;
+    --border:#d7dee8; --border-strong:#b9c3d4;
+    --ink-900:#121826; --ink-700:#37414f; --ink-500:#5d6b7d; --ink-300:#93a1b3;
+    --accent:#3450e0; --accent-ink:#22399e; --accent-soft:#e5eaff;
+    --accent-2:#b3690c; --accent-2-soft:#fbecd9;
+    --accent-3:#7145c9; --accent-3-soft:#efe7fb;
+    --good:#177a44; --good-soft:#e0f3e6;
+    --critical:#b3261e; --critical-soft:#fbe4e2;
+    --bonus:#2a63c9; --bonus-soft:#e5edfb;
+    --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    --radius-sm:6px; --radius-md:10px; --radius-lg:16px;
+    --shadow-sm: 0 1px 2px rgba(18,24,38,0.06), 0 1px 1px rgba(18,24,38,0.04);
+    --shadow-md: 0 6px 20px rgba(18,24,38,0.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0d1119; --surface:#151b26; --surface-2:#1b2230; --surface-3:#242c3d;
+      --border:#2b3446; --border-strong:#3a4459;
+      --ink-900:#eef2f9; --ink-700:#c6d0de; --ink-500:#8d99ad; --ink-300:#586378;
+      --accent:#7d93ff; --accent-ink:#c3ceff; --accent-soft:#212c52;
+      --accent-2:#e0a856; --accent-2-soft:#3a2c14;
+      --accent-3:#b295ea; --accent-3-soft:#2c2340;
+      --good:#3fc07f; --good-soft:#123322;
+      --critical:#f0736a; --critical-soft:#3a1917;
+      --bonus:#6fa0f5; --bonus-soft:#182a4a;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+      --shadow-md: 0 10px 26px rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0d1119; --surface:#151b26; --surface-2:#1b2230; --surface-3:#242c3d;
+    --border:#2b3446; --border-strong:#3a4459;
+    --ink-900:#eef2f9; --ink-700:#c6d0de; --ink-500:#8d99ad; --ink-300:#586378;
+    --accent:#7d93ff; --accent-ink:#c3ceff; --accent-soft:#212c52;
+    --accent-2:#e0a856; --accent-2-soft:#3a2c14;
+    --accent-3:#b295ea; --accent-3-soft:#2c2340;
+    --good:#3fc07f; --good-soft:#123322;
+    --critical:#f0736a; --critical-soft:#3a1917;
+    --bonus:#6fa0f5; --bonus-soft:#182a4a;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+    --shadow-md: 0 10px 26px rgba(0,0,0,0.45);
+  }
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--ink-900); font-family:var(--font-ui); font-size:15px; line-height:1.5; }
+  body{ background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 28px 28px; }
+  .app{ position:relative; max-width:1480px; margin:0 auto; padding:20px 22px 60px; min-width:0; }
+  .mono{ font-family:var(--font-mono); font-variant-numeric: tabular-nums; }
+  h1,h2,h3{ font-family:var(--font-display); font-weight:700; text-wrap:balance; margin:0; color:var(--ink-900); }
+  ::selection{ background:var(--accent-soft); }
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+
+  /* ---- info button + tooltip (shared pattern across the OTDM app suite) ---- */
+  .info-btn{
+    display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px;
+    border-radius:50%; background:var(--accent); color:#fff; font-size:9.5px; font-weight:700;
+    font-family:var(--font-ui); font-style:italic; border:none; cursor:pointer; flex:none; margin-left:5px; line-height:1; padding:0;
+    vertical-align:middle;
+  }
+  .info-btn:hover{ background:var(--accent-ink); }
+  .info-tip{
+    position:fixed; max-width:270px; background:var(--ink-900); color:var(--surface);
+    font-size:12px; line-height:1.5; padding:9px 11px; border-radius:8px; box-shadow:var(--shadow-md);
+    z-index:200; display:none; font-family:var(--font-ui); font-weight:400;
+  }
+
+  .topbar{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px 20px; box-shadow:var(--shadow-sm); margin-bottom:18px; min-width:0; }
+  .brand{ display:flex; align-items:center; gap:12px; margin-right:auto; min-width:0; }
+  .brand-mark{ width:42px; height:42px; border-radius:10px; flex:none; background:linear-gradient(155deg, var(--accent-soft), var(--surface-2)); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; }
+  .brand-text h1{ font-size:21px; letter-spacing:.2px; }
+  .brand-text p{ margin:2px 0 0; font-size:12.5px; color:var(--ink-500); }
+  .topbar-actions{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+  .btn{ font-family:var(--font-ui); font-weight:600; font-size:13px; border-radius:var(--radius-sm); padding:9px 14px; cursor:pointer; border:1px solid var(--border-strong); background:var(--surface); color:var(--ink-700); transition:background .12s,border-color .12s,color .12s; }
+  .btn:hover{ background:var(--surface-2); }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.primary:hover{ background:var(--accent-ink); border-color:var(--accent-ink); }
+  .btn.ghost{ background:transparent; }
+  .btn.tiny{ font-size:12px; padding:5px 10px; border-radius:6px; }
+  .btn[disabled]{ opacity:.4; cursor:not-allowed; }
+
+  .select-pill{
+    font-family:var(--font-ui); font-weight:600; font-size:13px; border-radius:999px;
+    padding:9px 30px 9px 14px; border:1px solid var(--border-strong); background:var(--surface) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0 L5 6 L10 0" fill="none" stroke="%235d6b7d" stroke-width="1.4"/></svg>') no-repeat right 12px center;
+    color:var(--ink-700); appearance:none; cursor:pointer;
+  }
+
+  .menu{ position:relative; }
+  .menu-list{ position:absolute; right:0; top:calc(100% + 6px); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow-md); padding:6px; min-width:230px; z-index:40; display:none; flex-direction:column; gap:2px; }
+  .menu-list.open{ display:flex; }
+  .menu-list button{ text-align:left; background:none; border:none; padding:9px 10px; border-radius:7px; cursor:pointer; font-family:var(--font-ui); font-size:13px; color:var(--ink-700); }
+  .menu-list button:hover{ background:var(--accent-soft); color:var(--accent-ink); }
+  .menu-list .menu-note{ font-size:11px; color:var(--ink-300); padding:6px 10px 2px; }
+  .menu-divider{ height:1px; background:var(--border); margin:4px 2px; }
+
+  .layout{ display:grid; grid-template-columns:minmax(380px,460px) 1fr; gap:18px; align-items:start; }
+  @media (max-width:980px){ .layout{ grid-template-columns:1fr; } }
+
+  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px 18px 22px; box-shadow:var(--shadow-sm); min-width:0; }
+  .panel-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .panel-head h2{ font-size:19px; }
+  .problem-name-input{ font-family:var(--font-display); font-size:15px; font-weight:600; color:var(--ink-700); border:1px solid transparent; background:transparent; padding:4px 6px; border-radius:6px; text-align:right; max-width:230px; }
+  .problem-name-input:hover, .problem-name-input:focus{ border-color:var(--border); background:var(--surface-2); }
+
+  .story-box{ font-size:12.5px; color:var(--ink-500); background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:10px 12px; margin-bottom:16px; line-height:1.55; }
+  .story-box textarea{ width:100%; min-height:52px; resize:vertical; border:1px solid transparent; background:transparent; color:var(--ink-500); font-family:var(--font-ui); font-size:12.5px; line-height:1.55; padding:0; }
+  .story-box textarea:hover, .story-box textarea:focus{ border-color:var(--border); background:var(--surface); border-radius:6px; padding:6px; }
+
+  .subpanel{ margin-top:20px; padding-top:18px; border-top:1px dashed var(--border); }
+  .subpanel:first-of-type{ margin-top:6px; padding-top:0; border-top:none; }
+  .subpanel-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px; flex-wrap:wrap; }
+  .subpanel-head h3{ font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-500); font-family:var(--font-ui); font-weight:700; }
+  .subpanel-head .head-actions{ display:flex; gap:6px; flex-wrap:wrap; }
+  .hint{ text-transform:none; letter-spacing:0; font-weight:400; color:var(--ink-300); font-size:11.5px; }
+
+  .sense-switch{ display:flex; background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:3px; gap:2px; margin-bottom:14px; width:fit-content; }
+  .sense-btn{ border:none; background:transparent; color:var(--ink-500); font-family:var(--font-ui); font-weight:600; font-size:12.5px; padding:6px 14px; border-radius:999px; cursor:pointer; }
+  .sense-btn.active{ background:var(--accent); color:#fff; }
+  .obj-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .coeff-field{ display:flex; flex-direction:column; gap:3px; min-width:64px; }
+  .coeff-field label{ font-size:10.5px; color:var(--ink-300); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .coeff-field input, .coeff-field select{ width:100%; padding:6px 7px; border:1px solid var(--border); border-radius:6px; background:var(--surface-2); color:var(--ink-900); font-family:var(--font-mono); font-size:12.5px; }
+
+  .var-row{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .var-tag{ width:26px; height:26px; border-radius:7px; background:var(--surface-2); color:var(--ink-500); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:11.5px; flex:none; }
+  .var-name-input{ flex:1 1 auto; min-width:0; padding:7px 9px; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--ink-900); font-family:var(--font-ui); font-size:13.5px; }
+  .icon-btn{ width:26px; height:26px; border-radius:7px; border:1px solid var(--border); background:var(--surface); color:var(--ink-500); cursor:pointer; display:flex; align-items:center; justify-content:center; flex:none; font-size:14px; }
+  .icon-btn:hover{ background:var(--critical-soft); color:var(--critical); border-color:var(--critical); }
+  .icon-btn[disabled]{ opacity:.3; cursor:not-allowed; }
+  .icon-btn[disabled]:hover{ background:var(--surface); color:var(--ink-500); border-color:var(--border); }
+
+  .constraint-row{ border:1px solid var(--border); border-radius:9px; padding:9px 10px; margin-bottom:8px; }
+  .constraint-row.derived{ background:var(--accent-soft); border-color:var(--accent); }
+  .constraint-row-top{ display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+  .constraint-name-input{ flex:1 1 auto; min-width:0; font-weight:700; font-size:12.5px; border:1px solid transparent; background:transparent; padding:3px 5px; border-radius:5px; font-family:var(--font-ui); }
+  .constraint-name-input:hover, .constraint-name-input:focus{ border-color:var(--border); background:var(--surface); }
+  .constraint-fields{ display:flex; flex-wrap:wrap; gap:7px; align-items:end; }
+  .empty-note{ font-size:12.5px; color:var(--ink-300); padding:8px 2px 2px; font-style:italic; }
+
+  .pattern-panel{ border:1px solid var(--accent); background:var(--accent-soft); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .pattern-panel select{ padding:6px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); font-family:var(--font-ui); font-size:12.5px; margin-bottom:9px; }
+  .pattern-role{ margin-bottom:8px; }
+  .pattern-role label{ display:block; font-size:11px; font-weight:700; color:var(--ink-700); margin-bottom:3px; }
+  .pattern-role select, .pattern-role input{ width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); font-family:var(--font-ui); font-size:12.5px; }
+  .pattern-checks{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+  .pattern-checks label{ display:flex; align-items:center; gap:5px; font-size:12px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:5px 8px; }
+  .pattern-actions{ display:flex; gap:8px; justify-content:flex-end; }
+
+  .status-badge{ font-family:var(--font-mono); font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:.05em; }
+  .status-badge.optimal{ background:var(--good-soft); color:var(--good); }
+  .status-badge.infeasible, .status-badge.unbounded, .status-badge['too-large']{ background:var(--critical-soft); color:var(--critical); }
+
+  .obj-ticker{ font-family:var(--font-mono); font-size:12.5px; color:var(--ink-700); background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:10px 12px; margin-bottom:16px; overflow-x:auto; white-space:nowrap; font-variant-numeric: tabular-nums; }
+  .obj-ticker b{ color:var(--accent-ink); }
+
+  .kpi-strip{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:10px; margin-bottom:20px; }
+  .kpi-tile{ background:var(--surface-2); border:1px solid var(--border); border-radius:11px; padding:12px 14px; }
+  .kpi-label{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-500); font-weight:700; margin-bottom:5px; display:flex; align-items:center; }
+  .kpi-value{ font-family:var(--font-mono); font-size:22px; color:var(--ink-900); font-variant-numeric: tabular-nums; }
+  .kpi-value.small{ font-size:14px; }
+
+  .relax-panel{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+  @media (max-width:640px){ .relax-panel{ grid-template-columns:1fr; } }
+  .relax-card{ background:var(--surface-2); border:1px solid var(--border); border-radius:11px; padding:13px 14px; }
+  .relax-card h4{ font-family:var(--font-ui); font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-500); font-weight:700; margin:0 0 6px; display:flex; align-items:center; }
+  .relax-card .big{ font-family:var(--font-mono); font-size:19px; color:var(--ink-900); }
+  .relax-card .sub{ font-family:var(--font-mono); font-size:11.5px; color:var(--ink-500); margin-top:4px; }
+  .gap-banner{ grid-column:1 / -1; background:var(--bonus-soft); border:1px solid var(--bonus); color:var(--accent-ink); border-radius:9px; padding:9px 12px; font-size:12.5px; display:flex; align-items:center; gap:8px; }
+  .gap-banner.zero{ background:var(--good-soft); border-color:var(--good); color:var(--good); }
+
+  table.sens-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.sens-table th{ text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-500); padding:6px 8px; border-bottom:1px solid var(--border-strong); font-weight:700; white-space:nowrap; }
+  table.sens-table th .info-btn{ margin-left:3px; }
+  table.sens-table td{ padding:7px 8px; border-bottom:1px solid var(--border); font-family:var(--font-mono); font-variant-numeric: tabular-nums; vertical-align:middle; }
+  table.sens-table td.name-cell{ font-family:var(--font-ui); font-weight:600; white-space:nowrap; }
+  .sens-table-wrap{ overflow-x:auto; }
+  .sel-chip{ font-family:var(--font-mono) !important; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; display:inline-block; }
+  .sel-chip.on{ background:var(--good-soft); color:var(--good); }
+  .sel-chip.off{ background:var(--surface-3); color:var(--ink-500); }
+  .pin-group{ display:inline-flex; border:1px solid var(--border-strong); border-radius:7px; overflow:hidden; }
+  .pin-btn{ border:none; background:var(--surface); color:var(--ink-500); font-family:var(--font-mono); font-size:11px; padding:4px 8px; cursor:pointer; }
+  .pin-btn:not(:last-child){ border-right:1px solid var(--border-strong); }
+  .pin-btn.active{ background:var(--accent); color:#fff; }
+
+  .util-bar{ margin-bottom:16px; }
+  .util-top{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:5px; gap:8px; flex-wrap:wrap; }
+  .util-name{ font-size:13px; font-weight:700; color:var(--ink-900); }
+  .util-chip{ font-family:var(--font-mono); font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; }
+  .util-chip.binding{ background:var(--accent-soft); color:var(--accent-ink); }
+  .util-chip.slack{ background:var(--surface-3); color:var(--ink-500); }
+  .util-chip.equality{ background:var(--accent-3-soft); color:var(--accent-3); }
+  .util-track{ position:relative; height:22px; background:var(--surface-2); border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .util-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:5px 0 0 5px; }
+  .util-fill.binding{ background:var(--accent); }
+  .util-fill.slack{ background:var(--ink-300); }
+  .util-fill.equality{ background:var(--accent-3); }
+  .util-bottom{ display:flex; justify-content:space-between; margin-top:5px; font-family:var(--font-mono); font-size:11px; color:var(--ink-500); flex-wrap:wrap; gap:6px; }
+
+  .rank-row{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; margin-bottom:6px; background:var(--surface-2); border:1px solid var(--border); }
+  .rank-row.best{ background:var(--good-soft); border-color:var(--good); }
+  .rank-num{ font-family:var(--font-mono); font-weight:700; color:var(--ink-500); width:20px; flex:none; }
+  .rank-names{ flex:1 1 auto; font-size:12.5px; color:var(--ink-700); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rank-obj{ font-family:var(--font-mono); font-weight:700; color:var(--ink-900); flex:none; }
+
+  .empty-solution{ padding:30px 10px; text-align:center; color:var(--ink-300); font-size:13px; }
+  input[type=number], select{ font-family:var(--font-mono); }
+
+  .app-footer{ text-align:center; color:var(--ink-300); font-size:11px; margin-top:24px; line-height:1.6; padding:0 10px; }
+  .app-footer .cite{ color:var(--ink-500); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="14" width="4" height="7" rx="1" fill="var(--ink-300)"/>
+          <rect x="10" y="8" width="4" height="13" rx="1" fill="var(--accent)"/>
+          <rect x="17" y="3" width="4" height="18" rx="1" fill="var(--ink-500)"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Integer &amp; Binary Programming Lab</h1>
+        <p>Capital budgeting, knapsack, assignment, facility location &amp; project selection &middot; OTDM Day 3</p>
+      </div>
+    </div>
+
+    <select id="exampleSelect" class="select-pill" title="Load a built-in example">
+      <option value="capbudget">Capital Budgeting (CRT Technologies)</option>
+      <option value="knapsack">0-1 Knapsack Problem</option>
+      <option value="assignment">Assignment Problem</option>
+      <option value="facility">Facility Location (Kilroy County)</option>
+      <option value="pharma">Project Selection (Logical Constraints)</option>
+    </select>
+
+    <div class="topbar-actions">
+      <button id="btnReset" class="btn ghost" title="Reload the selected example with its original numbers">Reset</button>
+      <button id="btnNew" class="btn ghost" title="Start from a blank, minimal problem">New blank problem</button>
+      <input type="file" id="fileImport" accept="application/json" style="display:none">
+      <div class="menu" id="downloadMenu">
+        <button id="btnDownload" class="btn primary">Export ▾</button>
+        <div class="menu-list" id="downloadList">
+          <button data-act="csv">Solution as CSV</button>
+          <button data-act="json">Problem + solution as JSON</button>
+          <button data-act="report">Summary report (.txt)</button>
+          <div class="menu-divider"></div>
+          <button data-act="import">Import problem from JSON&hellip;</button>
+          <div class="menu-note">Downloads require opening this file directly in a browser tab.</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel editor-panel">
+      <div class="panel-head">
+        <h2>Build the problem</h2>
+        <input id="problemName" class="problem-name-input" data-path="problemName" spellcheck="false">
+      </div>
+
+      <div class="story-box">
+        <textarea id="storyText" data-path="story" placeholder="Describe the scenario here&hellip;" spellcheck="false"></textarea>
+      </div>
+
+      <div class="subpanel">
+        <div class="subpanel-head"><h3>Objective
+          <button class="info-btn" data-tip="What you are trying to make as large (Maximize) or as small (Minimize) as possible, e.g. total NPV, total cost, or number of facilities.">i</button>
+        </h3></div>
+        <div class="sense-switch">
+          <button class="sense-btn" data-sense="max">Maximize</button>
+          <button class="sense-btn" data-sense="min">Minimize</button>
+        </div>
+        <div id="objRow" class="obj-row"></div>
+      </div>
+
+      <div class="subpanel">
+        <div class="subpanel-head">
+          <h3>Decision variables
+            <button class="info-btn" data-tip="Each variable is a yes/no decision — it can only be 0 (not selected) or 1 (selected). There is no in-between.">i</button>
+          </h3>
+          <button id="addVar" class="btn tiny">+ Variable</button>
+        </div>
+        <div id="varsList" class="vars-list"></div>
+      </div>
+
+      <div class="subpanel">
+        <div class="subpanel-head">
+          <h3>Constraints
+            <button class="info-btn" data-tip="Rules the solution must obey exactly — resource limits, demand requirements, and logical relationships between variables.">i</button>
+          </h3>
+          <div class="head-actions">
+            <button id="addPatternBtn" class="btn tiny">+ Logical pattern</button>
+            <button id="addConstraint" class="btn tiny">+ Constraint</button>
+          </div>
+        </div>
+        <div id="patternHost"></div>
+        <div id="constraintsList" class="constraints-list"></div>
+      </div>
+    </section>
+
+    <section class="panel results-panel">
+      <div class="panel-head">
+        <h2>Solution &amp; exploration</h2>
+        <span id="statusBadge" class="status-badge optimal">Optimal</span>
+      </div>
+
+      <div id="objTicker" class="obj-ticker"></div>
+      <div id="kpiStrip" class="kpi-strip"></div>
+
+      <div class="subpanel" style="margin-top:0;padding-top:0;border-top:none;">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-500);margin-bottom:10px;">
+          LP relaxation vs. integer optimum
+          <button class="info-btn" data-tip="The relaxation solves the SAME problem allowing each variable to be any fraction between 0 and 1, not just 0 or 1. It's always at least as good as the true integer answer — the gap between them is the 'cost' of requiring whole yes/no decisions.">i</button>
+        </h3>
+        <div id="relaxPanel" class="relax-panel"></div>
+      </div>
+
+      <div class="subpanel">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-500);margin-bottom:10px;">Constraint utilization</h3>
+        <div id="utilChart"></div>
+      </div>
+
+      <div class="subpanel">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-500);margin-bottom:10px;">
+          Decision variables
+          <button class="info-btn" data-tip="Pin a variable to Free / 0 / 1 to force it and re-solve the rest — this is exactly what a branch-and-bound algorithm does at each split of the search tree.">i</button>
+        </h3>
+        <div id="varTable" class="sens-table-wrap"></div>
+      </div>
+
+      <div class="subpanel">
+        <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-500);margin-bottom:10px;">
+          Top solutions found
+          <button class="info-btn" data-tip="Every one of the 2ⁿ possible yes/no combinations was checked. These are the best few that satisfy all constraints, ranked by objective value.">i</button>
+        </h3>
+        <div id="rankList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span class="cite">Facility Location (Kilroy County):</span> Winston, W. L. <i>Operations Research: Applications and Algorithms</i>. Duxbury Press &mdash; Ch. 9, &sect;9.2, Example 5, pp. 485&ndash;486.
+    <br>
+    <span class="cite">Capital Budgeting, 0-1 Knapsack, Assignment Problem, Project Selection:</span> not confirmed against a specific textbook in the available course library; likely adapted/instructor-created teaching examples.
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   1. LP SOLVER (for the continuous relaxation) — same validated
+      two-phase simplex used in the Sensitivity Analysis Lab.
+   ============================================================ */
+function solveLP(numVars, inputRows, objective, minimize){
+  const sign = minimize ? 1 : -1;
+  const internalObj = objective.map(c => sign*c);
+  const rows = inputRows.map(r=>{
+    let coeffs = r.coeffs.slice(); let relation = r.relation; let rhs = r.rhs;
+    if (rhs < 0){ coeffs = coeffs.map(c=>-c); rhs=-rhs; if (relation==='<=') relation='>='; else if (relation==='>=') relation='<='; }
+    return {coeffs, relation, rhs};
+  });
+  const m = rows.length;
+  const colInfo = [];
+  rows.forEach((r,i)=>{
+    if (r.relation==='<='){ colInfo.push({type:'slack', row:i}); }
+    else if (r.relation==='>='){ colInfo.push({type:'surplus', row:i}); colInfo.push({type:'artificial', row:i}); }
+    else { colInfo.push({type:'artificial', row:i}); }
+  });
+  const totalCols = numVars + colInfo.length;
+  const A = [];
+  for (let i=0;i<m;i++){
+    const row = new Array(totalCols+1).fill(0);
+    for (let j=0;j<numVars;j++) row[j] = rows[i].coeffs[j] || 0;
+    colInfo.forEach((ci,k)=>{ if (ci.row===i){ const col=numVars+k; if (ci.type==='slack') row[col]=1; else if (ci.type==='surplus') row[col]=-1; else row[col]=1; } });
+    row[totalCols] = rows[i].rhs;
+    A.push(row);
+  }
+  const basis = new Array(m).fill(-1);
+  rows.forEach((r,i)=>{
+    if (r.relation==='<='){ const k = colInfo.findIndex(ci=>ci.row===i && ci.type==='slack'); basis[i]=numVars+k; }
+    else { const k = colInfo.findIndex(ci=>ci.row===i && ci.type==='artificial'); basis[i]=numVars+k; }
+  });
+  const artificialCols = new Set();
+  colInfo.forEach((ci,k)=>{ if (ci.type==='artificial') artificialCols.add(numVars+k); });
+  function pivot(prow,pcol){
+    const pv=A[prow][pcol]; const n2=A[prow].length;
+    for (let j=0;j<n2;j++) A[prow][j]/=pv;
+    for (let i=0;i<m;i++){ if (i===prow) continue; const f=A[i][pcol]; if (Math.abs(f)>1e-11){ for (let j=0;j<n2;j++) A[i][j]-=f*A[prow][j]; } }
+  }
+  function runSimplex(cost, forbidden, maxIter){
+    let iter=0;
+    while (iter++ < maxIter){
+      const cB = basis.map(b=>cost[b]||0);
+      let enterCol=-1;
+      for (let j=0;j<totalCols;j++){
+        if (forbidden.has(j) || basis.indexOf(j)!==-1) continue;
+        let zj=0; for (let i=0;i<m;i++) zj += cB[i]*A[i][j];
+        if ((cost[j]||0)-zj < -1e-7){ enterCol=j; break; }
+      }
+      if (enterCol===-1) return {status:'optimal'};
+      let minRatio=Infinity, leaveRow=-1;
+      for (let i=0;i<m;i++){
+        if (A[i][enterCol] > 1e-9){
+          const ratio = A[i][totalCols]/A[i][enterCol];
+          if (leaveRow===-1 || ratio<minRatio-1e-9 || (Math.abs(ratio-minRatio)<=1e-9 && basis[i]<basis[leaveRow])){ minRatio=ratio; leaveRow=i; }
+        }
+      }
+      if (leaveRow===-1) return {status:'unbounded'};
+      pivot(leaveRow, enterCol); basis[leaveRow]=enterCol;
+    }
+    return {status:'iteration-limit'};
+  }
+  if (artificialCols.size>0){
+    const p1 = new Array(totalCols).fill(0); artificialCols.forEach(c=>p1[c]=1);
+    runSimplex(p1, new Set(), 1000);
+    let z1=0; for (let i=0;i<m;i++) if (artificialCols.has(basis[i])) z1 += A[i][totalCols];
+    if (z1 > 1e-6) return {status:'infeasible'};
+    for (let i=0;i<m;i++){
+      if (artificialCols.has(basis[i])){
+        let pcol=-1;
+        for (let j=0;j<numVars+colInfo.length;j++){ if (artificialCols.has(j)) continue; if (Math.abs(A[i][j])>1e-8){ pcol=j; break; } }
+        if (pcol>=0){ pivot(i,pcol); basis[i]=pcol; }
+      }
+    }
+  }
+  const p2 = new Array(totalCols).fill(0);
+  for (let j=0;j<numVars;j++) p2[j]=internalObj[j]||0;
+  const r2 = runSimplex(p2, new Set(artificialCols), 3000);
+  if (r2.status!=='optimal') return {status:r2.status};
+  const xFull = new Array(totalCols).fill(0);
+  for (let i=0;i<m;i++) xFull[basis[i]] = A[i][totalCols];
+  const x = xFull.slice(0,numVars).map(v=>Math.abs(v)<1e-9?0:v);
+  const z = sign * p2.reduce((s,c,j)=> s+c*xFull[j], 0);
+  return {status:'optimal', x, z};
+}
+
+/* ============================================================
+   2. EXHAUSTIVE 0/1 SOLVER
+   ============================================================ */
+const MAX_VARS = 20;
+function solveBinaryIP(n, rows, objective, sense, pins){
+  if (n > MAX_VARS) return {status:'too-large'};
+  const total = Math.pow(2, n);
+  let bestMask = -1, bestObj = sense==='max' ? -Infinity : Infinity;
+  let feasibleCount = 0;
+  const top = [];
+  for (let mask=0; mask<total; mask++){
+    let pinOk = true;
+    for (let j=0;j<n;j++){
+      if (pins[j] !== 'free'){
+        const bit = (mask>>j)&1;
+        if (bit !== pins[j]){ pinOk=false; break; }
+      }
+    }
+    if (!pinOk) continue;
+    let feasible = true;
+    for (let ri=0; ri<rows.length; ri++){
+      const r = rows[ri];
+      let lhs = 0;
+      for (let j=0;j<n;j++) if ((mask>>j)&1) lhs += r.coeffs[j];
+      if (r.relation==='<=' && lhs > r.rhs + 1e-6){ feasible=false; break; }
+      if (r.relation==='>=' && lhs < r.rhs - 1e-6){ feasible=false; break; }
+      if (r.relation==='=' && Math.abs(lhs-r.rhs) > 1e-6){ feasible=false; break; }
+    }
+    if (!feasible) continue;
+    feasibleCount++;
+    let obj = 0;
+    for (let j=0;j<n;j++) if ((mask>>j)&1) obj += objective[j];
+    top.push({mask, obj});
+    const better = sense==='max' ? obj > bestObj : obj < bestObj;
+    if (better){ bestObj = obj; bestMask = mask; }
+  }
+  top.sort((a,b)=> sense==='max' ? b.obj-a.obj : a.obj-b.obj);
+  return {
+    status: bestMask===-1 ? 'infeasible' : 'optimal',
+    bestMask, bestObj, feasibleCount, totalCount: total, top: top.slice(0,6)
+  };
+}
+function solveRelaxation(n, rows, objective, sense, pins){
+  const relRows = rows.slice();
+  for (let j=0;j<n;j++){
+    const coeffs = new Array(n).fill(0); coeffs[j]=1;
+    if (pins[j] === 'free') relRows.push({coeffs, relation:'<=', rhs:1});
+    else relRows.push({coeffs, relation:'=', rhs:pins[j]});
+  }
+  return solveLP(n, relRows, objective, sense==='min');
+}
+
+/* ============================================================
+   3. PROBLEM MODEL & BUILT-IN EXAMPLES
+   ============================================================ */
+let idSeq = 100;
+function nextId(prefix){ return prefix + (idSeq++); }
+const SUB = ['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];
+function sub(i){ return String(i+1).split('').map(ch=>SUB[Number(ch)]).join(''); }
+
+function mkVars(names){ return names.map((n,i)=>({id:'v'+(i+1), name:n})); }
+function mkCon(id,name,coeffs,relation,rhs){ return {id, name, coeffs, relation, rhs}; }
+
+function makeCapBudget(){
+  return {
+    name: "Capital Budgeting — CRT Technologies",
+    story: "CRT Technologies has six investment projects competing for a limited $20,000 capital budget. Each project needs an investment and returns an NPV. Projects 1 and 2 cannot both be chosen (they compete for the same resource); Project 3 only makes sense if Project 1 is also funded. Which projects should CRT fund to maximize total NPV?",
+    sense: 'max',
+    variables: mkVars(['Project 1','Project 2','Project 3','Project 4','Project 5','Project 6']),
+    objective: [16,10,15,8,21,20],
+    constraints: [
+      mkCon('c1','Budget ($1000s)', [5,3,4,2,6,5], '<=', 20),
+      mkCon('c2','Mutually exclusive: Project 1, Project 2', [1,1,0,0,0,0], '<=', 1),
+      mkCon('c3','Prerequisite: Project 3 requires Project 1', [-1,0,1,0,0,0], '<=', 0)
+    ]
+  };
+}
+function makeKnapsack(){
+  return {
+    name: "0-1 Knapsack Problem",
+    story: "You have four items, each with a value and a weight, and a knapsack that can carry a limited total weight. Pick the subset of items that maximizes total value without exceeding the capacity. (The slide didn't specify a capacity — 10 kg is used here as a representative example; try other capacities too.)",
+    sense: 'max',
+    variables: mkVars(['Item 1','Item 2','Item 3','Item 4']),
+    objective: [15,25,12,10],
+    constraints: [ mkCon('c1','Knapsack capacity (kg)', [3,6,5,5], '<=', 10) ]
+  };
+}
+function makeAssignment(){
+  const cost = [[90,80,75,70],[35,85,55,65],[125,95,90,95],[45,110,95,115]];
+  const names = [];
+  const obj = [];
+  for (let w=0; w<4; w++) for (let t=0; t<4; t++){ names.push('W'+(w+1)+'→T'+(t+1)); obj.push(cost[w][t]); }
+  const cons = [];
+  for (let w=0; w<4; w++){ const coeffs=new Array(16).fill(0); for (let t=0;t<4;t++) coeffs[w*4+t]=1; cons.push(mkCon('r'+w,'Worker '+(w+1)+' assigned exactly once',coeffs,'=',1)); }
+  for (let t=0; t<4; t++){ const coeffs=new Array(16).fill(0); for (let w=0;w<4;w++) coeffs[w*4+t]=1; cons.push(mkCon('t'+t,'Task '+(t+1)+' covered exactly once',coeffs,'=',1)); }
+  return {
+    name: "Assignment Problem",
+    story: "Four workers must each be assigned to exactly one of four tasks (and each task filled by exactly one worker), at the cost shown for each worker/task pairing. Minimize total assignment cost.",
+    sense: 'min',
+    variables: mkVars(names),
+    objective: obj,
+    constraints: cons
+  };
+}
+function makeFacility(){
+  // coverage sets from the PPT ("within 15 minutes"): which stations can cover each city
+  const cover = {1:[1,2], 2:[1,2,6], 3:[3,4], 4:[3,4,5], 5:[4,5,6], 6:[2,5,6]};
+  const cons = [];
+  for (let city=1; city<=6; city++){
+    const coeffs = new Array(6).fill(0);
+    cover[city].forEach(st => coeffs[st-1]=1);
+    cons.push(mkCon('cc'+city, 'City '+city+' covered (within 15 min)', coeffs, '>=', 1));
+  }
+  return {
+    name: "Facility Location — Kilroy County",
+    story: "Kilroy County has six cities. The county wants the fewest fire stations such that every city has at least one station within 15 minutes' driving time. A station can only be built in a city that's within range of the cities it covers.",
+    sense: 'min',
+    variables: mkVars(['Station at City 1','Station at City 2','Station at City 3','Station at City 4','Station at City 5','Station at City 6']),
+    objective: [1,1,1,1,1,1],
+    constraints: cons
+  };
+}
+function makePharma(){
+  return {
+    name: "Project Selection — Pharma R&D Portfolio",
+    story: "A pharmaceutical company is choosing among 7 R&D projects over a 3-year horizon, each with its own cost-per-year and NPV, subject to yearly budgets and a web of logical relationships: mutual exclusivity, co-requisites, prerequisites, a minimum project count, and a conditional rule.",
+    sense: 'max',
+    variables: mkVars(['P1 Cloud Infra','P2 AI Development','P3 Legacy Upgrade','P4 Mobile App','P5 Data Center','P6 CRM','P7 Cybersecurity']),
+    objective: [12,14,7,9,15,5,8],
+    constraints: [
+      mkCon('y1','Year 1 budget ($M)', [8,2,3,1,5,2,2], '<=', 14),
+      mkCon('y2','Year 2 budget ($M)', [2,3,1,2,4,1,1], '<=', 12),
+      mkCon('y3','Year 3 budget ($M)', [0,1,1,1,1,0,1], '<=', 8),
+      mkCon('me1','Mutually exclusive: P3, P5', [0,0,1,0,1,0,0], '<=', 1),
+      mkCon('me2','Mutually exclusive: P1, P6', [1,0,0,0,0,1,0], '<=', 1),
+      mkCon('coreq','Co-requisite: P1 and P7 together', [1,0,0,0,0,0,-1], '=', 0),
+      mkCon('pre1','Prerequisite: P2 requires P1', [-1,1,0,0,0,0,0], '<=', 0),
+      mkCon('pre2','Prerequisite: P4 requires P6', [0,0,0,1,0,-1,0], '<=', 0),
+      mkCon('pre3','Prerequisite: P7 requires P5', [0,0,0,0,-1,0,1], '<=', 0),
+      mkCon('minc','At least 3 projects selected', [1,1,1,1,1,1,1], '>=', 3),
+      mkCon('cond','If P2 and P4 selected, then P7 required', [0,1,0,1,0,0,-1], '<=', 1)
+    ]
+  };
+}
+function makeBlank(){
+  return {
+    name: "Untitled 0-1 IP problem",
+    story: "",
+    sense: 'max',
+    variables: mkVars(['Item 1','Item 2','Item 3']),
+    objective: [5,4,3],
+    constraints: [ mkCon('c1','Capacity', [2,3,1], '<=', 5) ]
+  };
+}
+
+let state = makeCapBudget();
+let currentExample = 'capbudget';
+let pins = state.variables.map(()=> 'free');
+
+function fmt(v, dp){
+  dp = dp===undefined?2:dp;
+  if (v===null || v===undefined || !isFinite(v)) return v===Infinity? '∞' : (v===-Infinity? '−∞' : '—');
+  const r = Number(v.toFixed(dp));
+  return r.toString();
+}
+function esc(s){ return String(s===undefined||s===null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function relSymbol(rel){ return rel==='<=' ? '≤' : rel==='>=' ? '≥' : '='; }
+
+/* ============================================================
+   4. ORCHESTRATION
+   ============================================================ */
+function solveState(){
+  const n = state.variables.length;
+  const rows = state.constraints.map(c => ({coeffs: c.coeffs.slice(0,n).map(v=>Number(v)||0), relation:c.relation, rhs:Number(c.rhs)||0}));
+  const objective = state.variables.map((v,i)=> Number(state.objective[i])||0);
+  const ip = solveBinaryIP(n, rows, objective, state.sense, pins);
+  const relax = solveRelaxation(n, rows, objective, state.sense, pins);
+  return {ip, relax, n, rows, objective};
+}
+
+/* ============================================================
+   5. EDITOR RENDERING
+   ============================================================ */
+const problemNameEl = document.getElementById('problemName');
+const storyTextEl = document.getElementById('storyText');
+const objRowEl = document.getElementById('objRow');
+const varsListEl = document.getElementById('varsList');
+const constraintsListEl = document.getElementById('constraintsList');
+const patternHostEl = document.getElementById('patternHost');
+
+function renderEditor(){
+  problemNameEl.value = state.name;
+  storyTextEl.value = state.story || '';
+  document.querySelectorAll('.sense-btn').forEach(b=> b.classList.toggle('active', b.dataset.sense===state.sense));
+  renderObjRow();
+  renderVars();
+  renderConstraints();
+  patternHostEl.innerHTML = '';
+}
+
+function renderObjRow(){
+  objRowEl.innerHTML = state.variables.map((v,i)=>(
+    '<div class="coeff-field"><label>'+esc(v.name)+'</label>' +
+    '<input type="number" step="any" data-path="obj|'+i+'" value="'+(state.objective[i]!==undefined?state.objective[i]:0)+'"></div>'
+  )).join('');
+}
+function renderVars(){
+  const n = state.variables.length;
+  varsListEl.innerHTML = state.variables.map((v,i)=>(
+    '<div class="var-row" data-vid="'+v.id+'">' +
+      '<div class="var-tag">x'+sub(i)+'</div>' +
+      '<input class="var-name-input" data-path="var|'+v.id+'|name" value="'+esc(v.name)+'" placeholder="Variable name">' +
+      '<button class="icon-btn" data-action="removeVar" data-id="'+v.id+'" title="Remove variable" '+(n<=1?'disabled':'')+'>✕</button>' +
+    '</div>'
+  )).join('');
+}
+function renderConstraints(){
+  if (state.constraints.length === 0){
+    constraintsListEl.innerHTML = '<div class="empty-note">No constraints yet.</div>';
+    return;
+  }
+  constraintsListEl.innerHTML = state.constraints.map(c=>renderConstraintRow(c)).join('');
+}
+function renderConstraintRow(c){
+  const coeffFields = state.variables.map((v,j)=>(
+    '<div class="coeff-field"><label>'+esc(v.name)+'</label>' +
+    '<input type="number" step="any" data-path="constraint|'+c.id+'|coeff|'+j+'" value="'+(c.coeffs[j]!==undefined?c.coeffs[j]:0)+'"></div>'
+  )).join('');
+  return (
+    '<div class="constraint-row" data-cid="'+c.id+'">' +
+      '<div class="constraint-row-top">' +
+        '<input class="constraint-name-input" data-path="constraint|'+c.id+'|name" value="'+esc(c.name)+'">' +
+        '<button class="icon-btn" data-action="removeConstraint" data-id="'+c.id+'" title="Remove constraint">✕</button>' +
+      '</div>' +
+      '<div class="constraint-fields">' +
+        coeffFields +
+        '<div class="coeff-field"><label>Relation</label><select data-path="constraint|'+c.id+'|relation">' +
+          ['<=','=','>='].map(r=>'<option value="'+r+'" '+(c.relation===r?'selected':'')+'>'+r+'</option>').join('') +
+        '</select></div>' +
+        '<div class="coeff-field"><label>RHS</label><input type="number" step="any" data-path="constraint|'+c.id+'|rhs" value="'+c.rhs+'"></div>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+/* ============================================================
+   6. STATE MUTATION
+   ============================================================ */
+function numOr(raw, fallback){ const n = Number(raw); return isFinite(n) ? n : fallback; }
+function setPath(path, rawValue){
+  const parts = path.split('|');
+  if (parts[0] === 'problemName'){ state.name = rawValue; return; }
+  if (parts[0] === 'story'){ state.story = rawValue; return; }
+  if (parts[0] === 'obj'){ const idx=Number(parts[1]); state.objective[idx] = numOr(rawValue, state.objective[idx]); return; }
+  if (parts[0] === 'var'){
+    const v = state.variables.find(x=>x.id===parts[1]); if (!v) return;
+    if (parts[2]==='name') v.name = rawValue;
+    return;
+  }
+  if (parts[0] === 'constraint'){
+    const c = state.constraints.find(x=>x.id===parts[1]); if (!c) return;
+    if (parts[2]==='name') c.name = rawValue;
+    else if (parts[2]==='coeff') c.coeffs[Number(parts[3])] = numOr(rawValue, 0);
+    else if (parts[2]==='relation') c.relation = rawValue;
+    else if (parts[2]==='rhs') c.rhs = numOr(rawValue, c.rhs);
+    return;
+  }
+}
+function handleEditorInput(e){
+  const el = e.target; const path = el.dataset.path; if (!path) return;
+  setPath(path, el.value); scheduleSolve();
+}
+varsListEl.addEventListener('input', handleEditorInput);
+constraintsListEl.addEventListener('input', handleEditorInput);
+objRowEl.addEventListener('input', handleEditorInput);
+problemNameEl.addEventListener('input', function(){ setPath('problemName', problemNameEl.value); });
+storyTextEl.addEventListener('input', function(){ setPath('story', storyTextEl.value); });
+
+document.querySelectorAll('.sense-btn').forEach(btn=>{
+  btn.addEventListener('click', function(){
+    state.sense = btn.dataset.sense;
+    document.querySelectorAll('.sense-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    scheduleSolve();
+  });
+});
+
+document.getElementById('addVar').addEventListener('click', function(){
+  if (state.variables.length >= MAX_VARS){ flashLimit('Up to '+MAX_VARS+' variables are supported (2^n grows fast!).'); return; }
+  const id = nextId('v'); const idx = state.variables.length;
+  state.variables.push({id, name:'x'+(idx+1)});
+  state.objective.push(0);
+  state.constraints.forEach(c=>c.coeffs.push(0));
+  pins.push('free');
+  renderEditor(); scheduleSolve();
+});
+document.getElementById('addConstraint').addEventListener('click', function(){
+  if (state.constraints.length >= 16){ flashLimit('Up to 16 constraints are supported.'); return; }
+  const id = nextId('c');
+  state.constraints.push({id, name:'New constraint', coeffs: state.variables.map(()=>1), relation:'<=', rhs:1});
+  renderEditor(); scheduleSolve();
+});
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('[data-action]'); if (!btn) return;
+  const action = btn.dataset.action, id = btn.dataset.id;
+  if (action === 'removeVar' && state.variables.length > 1){
+    const idx = state.variables.findIndex(v=>v.id===id); if (idx===-1) return;
+    state.variables.splice(idx,1); state.objective.splice(idx,1);
+    state.constraints.forEach(c=>c.coeffs.splice(idx,1));
+    pins.splice(idx,1);
+    renderEditor(); scheduleSolve();
+  } else if (action === 'removeConstraint'){
+    const idx = state.constraints.findIndex(c=>c.id===id); if (idx===-1) return;
+    state.constraints.splice(idx,1);
+    renderEditor(); scheduleSolve();
+  }
+});
+
+let limitTimer = null;
+function flashLimit(msg){
+  let el = document.getElementById('limitToast');
+  if (!el){ el = document.createElement('div'); el.id='limitToast'; el.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink-900);color:var(--surface);padding:9px 16px;border-radius:8px;font-size:12.5px;z-index:100;box-shadow:var(--shadow-md);'; document.body.appendChild(el); }
+  el.textContent = msg; el.style.opacity='1';
+  clearTimeout(limitTimer); limitTimer = setTimeout(()=>{ el.style.opacity='0'; }, 2400);
+}
+
+/* ============================================================
+   7. QUICK-ADD LOGICAL PATTERNS
+   ============================================================ */
+document.getElementById('addPatternBtn').addEventListener('click', function(){
+  if (patternHostEl.innerHTML) { patternHostEl.innerHTML=''; return; }
+  renderPatternForm('mutex');
+});
+function varOptions(selectedId){
+  return state.variables.map(v=>'<option value="'+v.id+'" '+(v.id===selectedId?'selected':'')+'>'+esc(v.name)+'</option>').join('');
+}
+function renderPatternForm(kind){
+  const vars = state.variables;
+  let body = '';
+  if (kind === 'mutex' || kind === 'mincount' || kind === 'maxcount'){
+    body += '<div class="pattern-checks">' + vars.map(v=>'<label><input type="checkbox" value="'+v.id+'"> '+esc(v.name)+'</label>').join('') + '</div>';
+    if (kind !== 'mutex'){
+      body += '<div class="pattern-role"><label>Count (K)</label><input type="number" id="patK" value="2" min="1" step="1"></div>';
+    }
+  } else if (kind === 'prereq'){
+    body += '<div class="pattern-role"><label>Dependent (can only be selected if the prerequisite is)</label><select id="patA">'+varOptions()+'</select></div>';
+    body += '<div class="pattern-role"><label>Prerequisite</label><select id="patB">'+varOptions()+'</select></div>';
+  } else if (kind === 'coreq'){
+    body += '<div class="pattern-role"><label>Variable A</label><select id="patA">'+varOptions()+'</select></div>';
+    body += '<div class="pattern-role"><label>Variable B (must match A)</label><select id="patB">'+varOptions()+'</select></div>';
+  } else if (kind === 'cond'){
+    body += '<div class="pattern-role"><label>Trigger 1</label><select id="patA">'+varOptions()+'</select></div>';
+    body += '<div class="pattern-role"><label>Trigger 2</label><select id="patB">'+varOptions()+'</select></div>';
+    body += '<div class="pattern-role"><label>Then this must be selected</label><select id="patC">'+varOptions()+'</select></div>';
+  }
+  patternHostEl.innerHTML =
+    '<div class="pattern-panel">' +
+      '<select id="patKind">' +
+        '<option value="mutex"'+(kind==='mutex'?' selected':'')+'>Mutually exclusive (at most 1 of these)</option>' +
+        '<option value="prereq"'+(kind==='prereq'?' selected':'')+'>Prerequisite (A requires B)</option>' +
+        '<option value="coreq"'+(kind==='coreq'?' selected':'')+'>Co-requisite (A and B together)</option>' +
+        '<option value="cond"'+(kind==='cond'?' selected':'')+'>Conditional (if A and B, then C)</option>' +
+        '<option value="mincount"'+(kind==='mincount'?' selected':'')+'>Minimum count (at least K selected)</option>' +
+        '<option value="maxcount"'+(kind==='maxcount'?' selected':'')+'>Maximum count (at most K selected)</option>' +
+      '</select>' +
+      body +
+      '<div class="pattern-actions">' +
+        '<button class="btn tiny" id="patCancel" type="button">Cancel</button>' +
+        '<button class="btn tiny primary" id="patAdd" type="button">Add constraint</button>' +
+      '</div>' +
+    '</div>';
+  document.getElementById('patKind').addEventListener('change', function(){ renderPatternForm(this.value); });
+  document.getElementById('patCancel').addEventListener('click', function(){ patternHostEl.innerHTML=''; });
+  document.getElementById('patAdd').addEventListener('click', function(){ commitPattern(kind); });
+}
+function commitPattern(kind){
+  const n = state.variables.length;
+  const idxOf = id => state.variables.findIndex(v=>v.id===id);
+  let coeffs = new Array(n).fill(0), relation='<=', rhs=0, name='';
+  if (kind==='mutex' || kind==='mincount' || kind==='maxcount'){
+    const checked = Array.from(patternHostEl.querySelectorAll('.pattern-checks input:checked')).map(el=>el.value);
+    if (checked.length < 2){ flashLimit('Select at least 2 variables.'); return; }
+    checked.forEach(id=>{ coeffs[idxOf(id)] = 1; });
+    const names = checked.map(id => state.variables[idxOf(id)].name);
+    if (kind==='mutex'){ relation='<='; rhs=1; name='Mutually exclusive: '+names.join(', '); }
+    else {
+      const K = Number(document.getElementById('patK').value)||1;
+      rhs = K;
+      relation = kind==='mincount' ? '>=' : '<=';
+      name = (kind==='mincount'?'At least ':'At most ')+K+' of: '+names.join(', ');
+    }
+  } else if (kind==='prereq'){
+    const a = document.getElementById('patA').value, b = document.getElementById('patB').value;
+    if (a===b){ flashLimit('Pick two different variables.'); return; }
+    coeffs[idxOf(a)] = 1; coeffs[idxOf(b)] = -1; relation='<='; rhs=0;
+    name = 'Prerequisite: '+state.variables[idxOf(a)].name+' requires '+state.variables[idxOf(b)].name;
+  } else if (kind==='coreq'){
+    const a = document.getElementById('patA').value, b = document.getElementById('patB').value;
+    if (a===b){ flashLimit('Pick two different variables.'); return; }
+    coeffs[idxOf(a)] = 1; coeffs[idxOf(b)] = -1; relation='='; rhs=0;
+    name = 'Co-requisite: '+state.variables[idxOf(a)].name+' + '+state.variables[idxOf(b)].name;
+  } else if (kind==='cond'){
+    const a = document.getElementById('patA').value, b = document.getElementById('patB').value, c = document.getElementById('patC').value;
+    if (a===b || a===c || b===c){ flashLimit('Pick three different variables.'); return; }
+    coeffs[idxOf(a)] = 1; coeffs[idxOf(b)] = 1; coeffs[idxOf(c)] = -1; relation='<='; rhs=1;
+    name = 'If '+state.variables[idxOf(a)].name+' and '+state.variables[idxOf(b)].name+', then '+state.variables[idxOf(c)].name;
+  }
+  state.constraints.push({id: nextId('c'), name, coeffs, relation, rhs});
+  patternHostEl.innerHTML = '';
+  renderEditor(); scheduleSolve();
+}
+
+/* ============================================================
+   8. EXAMPLE SWITCH / RESET / NEW
+   ============================================================ */
+const exampleSelect = document.getElementById('exampleSelect');
+const EXAMPLES = { capbudget:makeCapBudget, knapsack:makeKnapsack, assignment:makeAssignment, facility:makeFacility, pharma:makePharma };
+function loadExample(key){
+  currentExample = key;
+  state = EXAMPLES[key]();
+  pins = state.variables.map(()=>'free');
+  exampleSelect.value = key;
+  renderEditor(); scheduleSolve();
+}
+exampleSelect.addEventListener('change', function(){ loadExample(exampleSelect.value); });
+document.getElementById('btnReset').addEventListener('click', function(){ loadExample(currentExample || 'capbudget'); });
+document.getElementById('btnNew').addEventListener('click', function(){
+  state = makeBlank(); currentExample = null; pins = state.variables.map(()=>'free');
+  renderEditor(); scheduleSolve();
+});
+
+/* ============================================================
+   9. RESULTS RENDERING
+   ============================================================ */
+let lastResult = null;
+let solveTimer = null;
+function scheduleSolve(){ clearTimeout(solveTimer); solveTimer = setTimeout(runSolveAndRender, 55); }
+function runSolveAndRender(){ lastResult = solveState(); renderResults(lastResult); }
+
+const statusBadgeEl = document.getElementById('statusBadge');
+const objTickerEl = document.getElementById('objTicker');
+const kpiStripEl = document.getElementById('kpiStrip');
+const relaxPanelEl = document.getElementById('relaxPanel');
+const utilChartEl = document.getElementById('utilChart');
+const varTableEl = document.getElementById('varTable');
+const rankListEl = document.getElementById('rankList');
+
+const STATUS_LABEL = {optimal:'Optimal', infeasible:'Infeasible', unbounded:'Unbounded', 'too-large':'Too large'};
+
+function objectiveTickerText(){
+  const terms = state.variables.map((v,i)=> fmt(state.objective[i],3)+'·'+esc(v.name)).join(' + ');
+  return '<b>'+(state.sense==='min'?'Minimize':'Maximize')+' Z</b> &nbsp;=&nbsp; ' + terms;
+}
+function maskNames(mask, n){
+  const names = [];
+  for (let j=0;j<n;j++) if ((mask>>j)&1) names.push(state.variables[j].name);
+  return names;
+}
+
+function renderResults(res){
+  const n = res.n;
+  objTickerEl.innerHTML = objectiveTickerText();
+  const ip = res.ip;
+  const status = ip.status;
+  statusBadgeEl.className = 'status-badge ' + status;
+  statusBadgeEl.textContent = STATUS_LABEL[status] || status;
+
+  if (status === 'too-large'){
+    kpiStripEl.innerHTML = '';
+    relaxPanelEl.innerHTML = '';
+    utilChartEl.innerHTML = '<div class="empty-solution">This problem has more than 2^'+MAX_VARS+' combinations — too many to check exhaustively in a browser. Remove a variable, or add a tighter constraint.</div>';
+    varTableEl.innerHTML = ''; rankListEl.innerHTML = '';
+    return;
+  }
+  if (status !== 'optimal'){
+    kpiStripEl.innerHTML = '';
+    relaxPanelEl.innerHTML = '';
+    utilChartEl.innerHTML = '<div class="empty-solution">No feasible combination exists with the current constraints'+(pinsActive()?' and pins':'')+'. Loosen a constraint, widen a bound, or free a pin.</div>';
+    varTableEl.innerHTML = ''; rankListEl.innerHTML = '';
+    renderVarTable(res); // still show pin controls so the user can un-pin
+    return;
+  }
+
+  const selectedCount = maskNames(ip.bestMask, n).length;
+  kpiStripEl.innerHTML =
+    '<div class="kpi-tile"><div class="kpi-label">Objective (Z)</div><div class="kpi-value">'+fmt(ip.bestObj)+'</div></div>' +
+    '<div class="kpi-tile"><div class="kpi-label">Selected</div><div class="kpi-value">'+selectedCount+' / '+n+'</div></div>' +
+    '<div class="kpi-tile"><div class="kpi-label">Feasible combos</div><div class="kpi-value small">'+ip.feasibleCount.toLocaleString()+' / '+ip.totalCount.toLocaleString()+'</div></div>';
+
+  renderRelaxPanel(res);
+  renderUtilChart(res);
+  renderVarTable(res);
+  renderRankList(res);
+}
+function pinsActive(){ return pins.some(p=>p!=='free'); }
+
+function renderRelaxPanel(res){
+  const ip = res.ip, relax = res.relax;
+  if (relax.status !== 'optimal'){
+    relaxPanelEl.innerHTML = '<div class="relax-card"><h4>Relaxation</h4><div class="big">'+(STATUS_LABEL[relax.status]||relax.status)+'</div></div>';
+    return;
+  }
+  const gap = Math.abs(relax.z - ip.bestObj);
+  const gapPct = ip.bestObj !== 0 ? (gap/Math.abs(ip.bestObj)*100) : 0;
+  const fractional = relax.x.some(v => Math.abs(v-Math.round(v)) > 1e-6);
+  relaxPanelEl.innerHTML =
+    '<div class="relax-card"><h4>LP relaxation bound<button class="info-btn" data-tip="Solved with each variable allowed to be any value from 0 to 1 (not just 0 or 1). This bound can never be worse than the true integer optimum.">i</button></h4>' +
+      '<div class="big">'+fmt(relax.z)+'</div>' +
+      '<div class="sub">'+state.variables.map((v,i)=> v.name+'='+fmt(relax.x[i],2)).join(', ')+'</div>' +
+    '</div>' +
+    '<div class="relax-card"><h4>True integer optimum</h4>' +
+      '<div class="big">'+fmt(ip.bestObj)+'</div>' +
+      '<div class="sub">'+maskNames(ip.bestMask, res.n).join(', ')+'</div>' +
+    '</div>' +
+    '<div class="gap-banner'+(gap<1e-6?' zero':'')+'">' +
+      (gap < 1e-6
+        ? '✓ No gap — the relaxation already lands on whole numbers here.'
+        : '⚠ Integrality gap: '+fmt(gap)+' ('+fmt(gapPct,1)+'%)'+(fractional?' — the relaxation wants a fractional value that isn\'t allowed.':'')) +
+    '</div>';
+}
+
+function renderUtilChart(res){
+  const n = res.n;
+  const x = new Array(n).fill(0);
+  for (let j=0;j<n;j++) x[j] = (res.ip.bestMask>>j)&1;
+  utilChartEl.innerHTML = state.constraints.map(c=>{
+    const actual = c.coeffs.reduce((s,co,j)=> s+(Number(co)||0)*x[j], 0);
+    const isEq = c.relation === '=';
+    const binding = isEq || Math.abs(actual-c.rhs) < 1e-6;
+    const status = isEq ? 'equality' : (binding ? 'binding' : 'slack');
+    const scaleMax = Math.max(Math.abs(actual), Math.abs(c.rhs), 1) * 1.15;
+    const pct = Math.max(0, Math.min(100, (Math.abs(actual)/scaleMax)*100));
+    return (
+      '<div class="util-bar">' +
+        '<div class="util-top"><span class="util-name">'+esc(c.name)+'</span><span class="util-chip '+status+'">'+status+'</span></div>' +
+        '<div class="util-track"><div class="util-fill '+status+'" style="width:'+pct+'%"></div></div>' +
+        '<div class="util-bottom"><span>used '+fmt(actual)+'</span><span>'+relSymbol(c.relation)+' '+fmt(c.rhs)+'</span></div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function renderVarTable(res){
+  const n = state.variables.length;
+  const hasSolution = res.ip.status === 'optimal';
+  const x = new Array(n).fill(null);
+  if (hasSolution) for (let j=0;j<n;j++) x[j] = (res.ip.bestMask>>j)&1;
+  const rows = state.variables.map((v,i)=>{
+    const sel = x[i];
+    const contrib = sel!=null ? sel*(Number(state.objective[i])||0) : null;
+    return (
+      '<tr>' +
+        '<td class="name-cell">'+esc(v.name)+'</td>' +
+        '<td>'+(sel==null?'—':'<span class="sel-chip '+(sel?'on':'off')+'">'+(sel?'selected':'not selected')+'</span>')+'</td>' +
+        '<td>'+(contrib==null?'—':fmt(contrib))+'</td>' +
+        '<td>' +
+          '<div class="pin-group" data-pin-idx="'+i+'">' +
+            '<button class="pin-btn'+(pins[i]==='free'?' active':'')+'" data-pin="free">free</button>' +
+            '<button class="pin-btn'+(pins[i]===0?' active':'')+'" data-pin="0">0</button>' +
+            '<button class="pin-btn'+(pins[i]===1?' active':'')+'" data-pin="1">1</button>' +
+          '</div>' +
+        '</td>' +
+      '</tr>'
+    );
+  }).join('');
+  varTableEl.innerHTML =
+    '<table class="sens-table"><thead><tr>' +
+      '<th>Variable</th>' +
+      '<th>Selected <button class="info-btn" data-tip="Whether this variable equals 1 (chosen) or 0 (not chosen) in the current optimal solution.">i</button></th>' +
+      '<th>Contribution</th>' +
+      '<th>Pin</th>' +
+    '</tr></thead><tbody>'+rows+'</tbody></table>';
+  varTableEl.querySelectorAll('.pin-group').forEach(group=>{
+    const idx = Number(group.dataset.pinIdx);
+    group.querySelectorAll('.pin-btn').forEach(btn=>{
+      btn.addEventListener('click', function(){
+        const val = btn.dataset.pin === 'free' ? 'free' : Number(btn.dataset.pin);
+        pins[idx] = val;
+        scheduleSolve();
+      });
+    });
+  });
+}
+
+function renderRankList(res){
+  const n = res.n;
+  if (!res.ip.top || res.ip.top.length===0){ rankListEl.innerHTML = '<div class="empty-note">No feasible combinations to rank.</div>'; return; }
+  rankListEl.innerHTML = res.ip.top.map((t,i)=>{
+    const names = maskNames(t.mask, n);
+    return (
+      '<div class="rank-row'+(i===0?' best':'')+'">' +
+        '<span class="rank-num">#'+(i+1)+'</span>' +
+        '<span class="rank-names">'+(names.length? esc(names.join(', ')) : '<em>(nothing selected)</em>')+'</span>' +
+        '<span class="rank-obj">'+fmt(t.obj)+'</span>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+/* ============================================================
+   10. EXPORT / IMPORT
+   ============================================================ */
+function downloadText(filename, text, mime){
+  const blob = new Blob([text], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 3000);
+}
+function csvEscape(v){ const s=String(v===undefined||v===null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+function buildCSV(res){
+  const lines = [];
+  lines.push(['Integer & Binary Programming Lab export']);
+  lines.push(['Problem', state.name]);
+  lines.push(['Sense', state.sense]);
+  lines.push(['Status', res.ip.status]);
+  lines.push([]);
+  if (res.ip.status==='optimal'){
+    lines.push(['Objective Z', fmt(res.ip.bestObj,6)]);
+    lines.push(['LP relaxation bound', res.relax.status==='optimal'?fmt(res.relax.z,6):res.relax.status]);
+    lines.push([]);
+    lines.push(['Variable','Selected','Objective coefficient','Contribution','Pin']);
+    state.variables.forEach((v,i)=>{
+      const sel = (res.ip.bestMask>>i)&1;
+      lines.push([v.name, sel, fmt(state.objective[i],4), fmt(sel*(Number(state.objective[i])||0),4), pins[i]]);
+    });
+    lines.push([]);
+    lines.push(['Constraint','Used (LHS)','Relation','RHS','Status']);
+    state.constraints.forEach(c=>{
+      const x = state.variables.map((v,i)=>(res.ip.bestMask>>i)&1);
+      const actual = c.coeffs.reduce((s,co,j)=> s+(Number(co)||0)*x[j], 0);
+      const binding = c.relation==='=' || Math.abs(actual-c.rhs)<1e-6;
+      lines.push([c.name, fmt(actual,4), c.relation, fmt(c.rhs,4), c.relation==='='?'equality':(binding?'binding':'slack')]);
+    });
+  }
+  return lines.map(row=>Array.isArray(row)?row.map(csvEscape).join(','):row).join('\n');
+}
+function buildReport(res){
+  const L = [];
+  L.push('INTEGER & BINARY PROGRAMMING LAB — SOLUTION REPORT');
+  L.push('='.repeat(50));
+  L.push('Problem: ' + state.name);
+  L.push('Sense: ' + (state.sense==='min'?'Minimize':'Maximize'));
+  L.push('Status: ' + (STATUS_LABEL[res.ip.status]||res.ip.status));
+  L.push('');
+  if (res.ip.status==='optimal'){
+    L.push('Objective Z = ' + fmt(res.ip.bestObj,6));
+    L.push('LP relaxation bound = ' + (res.relax.status==='optimal'?fmt(res.relax.z,6):res.relax.status));
+    L.push('Feasible combinations: '+res.ip.feasibleCount+' / '+res.ip.totalCount);
+    L.push('');
+    L.push('Selected variables');
+    L.push('-'.repeat(50));
+    maskNames(res.ip.bestMask, res.n).forEach(nm=> L.push('  ' + nm));
+    L.push('');
+    L.push('All variables');
+    L.push('-'.repeat(50));
+    state.variables.forEach((v,i)=>{
+      const sel = (res.ip.bestMask>>i)&1;
+      L.push('  '+v.name+' = '+sel+'  (coeff='+fmt(state.objective[i],4)+', pin='+pins[i]+')');
+    });
+    L.push('');
+    L.push('Constraints');
+    L.push('-'.repeat(50));
+    state.constraints.forEach(c=>{
+      const x = state.variables.map((v,i)=>(res.ip.bestMask>>i)&1);
+      const actual = c.coeffs.reduce((s,co,j)=> s+(Number(co)||0)*x[j], 0);
+      L.push('  '+c.name+'   used='+fmt(actual,4)+' '+relSymbol(c.relation)+' '+fmt(c.rhs,4));
+    });
+    L.push('');
+    L.push('Top solutions');
+    L.push('-'.repeat(50));
+    res.ip.top.forEach((t,i)=> L.push('  #'+(i+1)+'  Z='+fmt(t.obj,4)+'  {'+maskNames(t.mask,res.n).join(', ')+'}'));
+  }
+  L.push('');
+  L.push('Generated by Integer & Binary Programming Lab (OTDM Day 3).');
+  return L.join('\n');
+}
+document.getElementById('btnDownload').addEventListener('click', function(e){ e.stopPropagation(); document.getElementById('downloadList').classList.toggle('open'); });
+document.addEventListener('click', function(){ document.getElementById('downloadList').classList.remove('open'); });
+document.getElementById('downloadList').addEventListener('click', function(e){ e.stopPropagation(); });
+document.getElementById('downloadList').addEventListener('click', function(e){
+  const btn = e.target.closest('button[data-act]'); if (!btn) return;
+  const act = btn.dataset.act;
+  const res = lastResult || solveState();
+  if (act==='csv') downloadText('integer_programming_solution.csv', buildCSV(res), 'text/csv');
+  else if (act==='json') downloadText('integer_programming_problem.json', JSON.stringify({problem: state, pins, result: res}, null, 2), 'application/json');
+  else if (act==='report') downloadText('integer_programming_report.txt', buildReport(res), 'text/plain');
+  else if (act==='import') document.getElementById('fileImport').click();
+  document.getElementById('downloadList').classList.remove('open');
+});
+document.getElementById('fileImport').addEventListener('change', function(e){
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try{
+      const payload = JSON.parse(ev.target.result);
+      const p = payload.problem || payload;
+      if (!p.variables || !p.constraints || !p.objective) throw new Error('missing fields');
+      state = p; currentExample = null;
+      pins = payload.pins && payload.pins.length===state.variables.length ? payload.pins : state.variables.map(()=>'free');
+      renderEditor(); scheduleSolve();
+    } catch(err){ flashLimit('Could not read that file — expecting JSON exported from this app.'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ============================================================
+   11. SHARED INFO-BUTTON TOOLTIP
+   ============================================================ */
+(function(){
+  let activeBtn = null;
+  function tipEl(){
+    let el = document.getElementById('sharedInfoTip');
+    if (!el){ el = document.createElement('div'); el.id='sharedInfoTip'; el.className='info-tip'; document.body.appendChild(el); }
+    return el;
+  }
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('.info-btn');
+    const tip = tipEl();
+    if (btn){
+      e.stopPropagation();
+      if (activeBtn === btn){ tip.style.display='none'; activeBtn=null; return; }
+      tip.textContent = btn.getAttribute('data-tip') || '';
+      tip.style.display = 'block';
+      const r = btn.getBoundingClientRect();
+      let left = r.left, top = r.bottom + 6;
+      tip.style.left = Math.max(8, Math.min(left, window.innerWidth-278))+'px';
+      tip.style.top = top+'px';
+      requestAnimationFrame(()=>{
+        const th = tip.offsetHeight;
+        if (top+th > window.innerHeight-8) tip.style.top = Math.max(8, r.top-th-6)+'px';
+      });
+      activeBtn = btn;
+    } else if (!e.target.closest('#sharedInfoTip')) {
+      tip.style.display='none'; activeBtn=null;
+    }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key==='Escape'){ tipEl().style.display='none'; activeBtn=null; } });
+})();
+
+/* ============================================================
+   12. INIT
+   ============================================================ */
+renderEditor();
+runSolveAndRender();
+
+})();
+</script>
+</body>
+</html>
